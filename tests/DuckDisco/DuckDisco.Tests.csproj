@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>DuckDisco.Tests</AssemblyName>
+    <RootNamespace>DuckDisco.Tests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ExpectedTestCount>13</ExpectedTestCount>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <!-- This executable compiles the production source against deterministic
+       test doubles. It never references or installs the real game DLLs. -->
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\Shared\Stubs\*.cs" />
+    <Compile Include="..\..\mods\DuckDisco\DuckDiscoMod.cs" Link="DuckDiscoMod.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+  </ItemGroup>
+</Project>
