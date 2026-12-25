@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.vs/
+.idea/
+*.user
+*.suo
+*.log
+TestResults/
+*.trx

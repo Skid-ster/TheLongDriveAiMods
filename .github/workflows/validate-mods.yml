@@ -1,0 +1,76 @@
+name: Validate mods
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  automated:
+    name: Static, reference, and behavioral validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Validate every mod and run every matching test
+        run: python3 tools/validate_mods.py
+
+  net48-windows:
+    name: Genuine net48 build and test executables
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build every mod and test project with MSBuild
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path $vswhere)) {
+            throw "Visual Studio vswhere.exe was not found; cannot locate MSBuild."
+          }
+          $installationPath = & $vswhere -latest -requires Microsoft.Component.MSBuild -property installationPath | Select-Object -First 1
+          if ([string]::IsNullOrWhiteSpace($installationPath)) {
+            throw "Visual Studio with MSBuild was not found."
+          }
+          $msbuild = Join-Path $installationPath 'MSBuild\Current\Bin\MSBuild.exe'
+          if (-not (Test-Path $msbuild)) {
+            throw "MSBuild executable was not found at $msbuild"
+          }
+          $projects = @(Get-ChildItem -Path mods, tests -Recurse -Filter '*.csproj' -File | Sort-Object FullName)
+          if ($projects.Count -eq 0) {
+            throw 'No mod or test projects were found.'
+          }
+          foreach ($project in $projects) {
+            Write-Host "Building $($project.FullName)" -ForegroundColor Cyan
+            & $msbuild $project.FullName /nologo /p:Configuration=Release /p:TreatWarningsAsErrors=true
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }
+      - name: Run every net48 behavioral test executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testExecutables = @(Get-ChildItem -Path tests -Recurse -Filter '*.Tests.exe' -File | Sort-Object FullName)
+          if ($testExecutables.Count -eq 0) {
+            throw 'No net48 behavioral test executables were found.'
+          }
+          foreach ($testExecutable in $testExecutables) {
+            Write-Host "Running $($testExecutable.FullName)" -ForegroundColor Cyan
+            & $testExecutable.FullName
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }
