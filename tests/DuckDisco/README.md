@@ -76,15 +76,15 @@ The test project targets `net48` and needs no external test framework. From a
 Visual Studio Developer Command Prompt, run from the repository root:
 
 ```bat
-msbuild mods\DuckDisco\DuckDisco.csproj /p:Configuration=Release /p:TreatWarningsAsErrors=true
-msbuild tests\DuckDisco\DuckDisco.Tests.csproj /p:Configuration=Release /p:TreatWarningsAsErrors=true
+msbuild mods\DuckDisco\DuckDisco.csproj /restore /p:Configuration=Release /p:TreatWarningsAsErrors=true
+msbuild tests\DuckDisco\DuckDisco.Tests.csproj /restore /p:Configuration=Release /p:TreatWarningsAsErrors=true
 tests\DuckDisco\bin\Release\net48\DuckDisco.Tests.exe
 ```
 
 The last command must exit with code 0. The Python runner remains the easiest way
 to run the reference compile and behavioral checks together on other platforms.
-The Windows CI job performs these MSBuild and executable checks as a separate
-gate.
+The Windows CI job performs these .NET SDK/MSBuild and executable checks as a
+separate gate.
 
 ## Real-game coverage
 

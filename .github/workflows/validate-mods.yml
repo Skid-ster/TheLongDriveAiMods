@@ -32,30 +32,23 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Build every mod and test project with MSBuild
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build every mod and test project with .NET SDK/MSBuild
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-          if (-not (Test-Path $vswhere)) {
-            throw "Visual Studio vswhere.exe was not found; cannot locate MSBuild."
-          }
-          $installationPath = & $vswhere -latest -requires Microsoft.Component.MSBuild -property installationPath | Select-Object -First 1
-          if ([string]::IsNullOrWhiteSpace($installationPath)) {
-            throw "Visual Studio with MSBuild was not found."
-          }
-          $msbuild = Join-Path $installationPath 'MSBuild\Current\Bin\MSBuild.exe'
-          if (-not (Test-Path $msbuild)) {
-            throw "MSBuild executable was not found at $msbuild"
-          }
           $projects = @(Get-ChildItem -Path mods, tests -Recurse -Filter '*.csproj' -File | Sort-Object FullName)
           if ($projects.Count -eq 0) {
             throw 'No mod or test projects were found.'
           }
           foreach ($project in $projects) {
             Write-Host "Building $($project.FullName)" -ForegroundColor Cyan
-            & $msbuild $project.FullName /nologo /p:Configuration=Release /p:TreatWarningsAsErrors=true
+            dotnet build "$($project.FullName)" --configuration Release --nologo -p:TreatWarningsAsErrors=true
             if ($LASTEXITCODE -ne 0) {
+              [Console]::Error.WriteLine("Build failed for $($project.FullName) with exit code $LASTEXITCODE")
               exit $LASTEXITCODE
             }
           }
@@ -69,7 +62,7 @@ jobs:
           }
           foreach ($testExecutable in $testExecutables) {
             Write-Host "Running $($testExecutable.FullName)" -ForegroundColor Cyan
-            & $testExecutable.FullName
+            & "$($testExecutable.FullName)"
             if ($LASTEXITCODE -ne 0) {
               exit $LASTEXITCODE
             }

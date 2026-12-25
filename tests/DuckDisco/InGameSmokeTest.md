@@ -25,7 +25,7 @@ release.
 3. Build with warnings as errors:
 
    ```bat
-   msbuild mods\DuckDisco\DuckDisco.csproj /p:Configuration=Release /p:TreatWarningsAsErrors=true
+   msbuild mods\DuckDisco\DuckDisco.csproj /restore /p:Configuration=Release /p:TreatWarningsAsErrors=true
    ```
 
 4. Confirm `mods\DuckDisco\bin\Release\net48\DuckDisco.dll` exists.

@@ -27,6 +27,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 MODS_DIR = ROOT / "mods"
 TESTS_DIR = ROOT / "tests"
+NET48_REFERENCE_PACKAGE = "Microsoft.NETFramework.ReferenceAssemblies"
+NET48_REFERENCE_PACKAGE_VERSION = "1.0.3"
 LIFECYCLE_METHODS = (
     "OnLoad", "OnMenuLoad", "DbLoad", "dbLoad", "Update", "FixedUpdate",
     "LateUpdate", "OnGUI", "SecondPassOnLoad", "Config", "OnUnload",
@@ -92,6 +94,20 @@ def relative_hint(project_path, hint_text):
 
 def reference_identity(include):
     return include.split(",", 1)[0].strip()
+
+
+def validate_package_references(project, require):
+    """Allow only the build-only .NET Framework targeting-pack package."""
+    for package in project.findall(".//PackageReference"):
+        include = package.attrib.get("Include", "")
+        version = package.attrib.get("Version") or package.findtext("Version") or ""
+        private_assets = package.attrib.get("PrivateAssets") or package.findtext("PrivateAssets") or ""
+        require(include == NET48_REFERENCE_PACKAGE,
+                "Only the build-only .NET Framework reference-assembly package is allowed: " + include)
+        require(version.strip() == NET48_REFERENCE_PACKAGE_VERSION,
+                "The .NET Framework reference-assembly package must use version " + NET48_REFERENCE_PACKAGE_VERSION)
+        require(private_assets.strip().lower() == "all",
+                "The .NET Framework reference-assembly package must have PrivateAssets=All")
 
 
 def expand_compile_items(project_path, project, failures, label):
@@ -266,7 +282,7 @@ def validate_static(info):
         references.append(resolved)
     require("TLDLoader" in reference_names, "Mod must reference TLDLoader")
     require(not project.findall(".//ProjectReference"), "ProjectReference is not supported; use DLL references")
-    require(not project.findall(".//PackageReference"), "PackageReference is not supported; use DLL references")
+    validate_package_references(project, require)
     if "Assembly-CSharp" in reference_names:
         require(property_value(project, "AllowGameAssembly") == "true",
                 "Assembly-CSharp requires <AllowGameAssembly>true</AllowGameAssembly>")
@@ -320,8 +336,7 @@ def validate_static(info):
                  "InGameSmokeTest.md is required")
     test_require(not test_project.findall(".//ProjectReference"),
                  "Test ProjectReference is not supported")
-    test_require(not test_project.findall(".//PackageReference"),
-                 "Test PackageReference is not supported")
+    validate_package_references(test_project, test_require)
     for reference in test_project.findall(".//Reference"):
         include = reference.attrib.get("Include", "")
         identity = reference_identity(include)

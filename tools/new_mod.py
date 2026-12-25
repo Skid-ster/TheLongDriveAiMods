@@ -66,6 +66,9 @@ def project_xml(name):
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include=\"Microsoft.NETFramework.ReferenceAssemblies\" Version=\"1.0.3\" PrivateAssets=\"All\" />
+  </ItemGroup>
 </Project>
 """
 
@@ -113,6 +116,9 @@ def test_project_xml(name):
     <Compile Include=\"Program.cs\" />
     <Compile Include=\"..\\Shared\\Stubs\\*.cs\" />
     <Compile Include=\"..\\..\\mods\\{name}\\{name}Mod.cs\" Link=\"{name}Mod.cs\" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include=\"Microsoft.NETFramework.ReferenceAssemblies\" Version=\"1.0.3\" PrivateAssets=\"All\" />
   </ItemGroup>
 </Project>
 """
@@ -202,7 +208,7 @@ def smoke_test(name):
 
 1. From the repository root, run `python3 tools/validate_mods.py` and require a
    full pass. Then build `mods/{name}/{name}.csproj` as `net48` with warnings as
-   errors (for example, with MSBuild on Windows).
+   errors using `dotnet build`, or MSBuild with `/restore` on Windows.
 2. Install only `mods/{name}/bin/Release/net48/{name}.dll` in the TLDLoader mods
    folder; never install `libs/` or test doubles.
 3. Start The Long Drive and confirm the mod loads without a TLDLoader error.

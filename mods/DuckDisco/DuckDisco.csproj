@@ -34,4 +34,10 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
+  <!-- Build-only targeting pack for cross-platform net48 builds. Game and
+       loader references still come exclusively from libs/. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+  </ItemGroup>
 </Project>

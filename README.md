@@ -54,9 +54,10 @@ troubleshooting details.
 ## Requirements
 
 - The Long Drive with a compatible TLDLoader installation for in-game use.
-- Visual Studio 2022 with the **.NET desktop development** workload, or another
-  MSBuild environment with the **.NET Framework 4.8 targeting pack**, for a real
-  `net48` production build.
+- A compatible .NET SDK or Visual Studio 2022/MSBuild with NuGet restore support
+  for a real `net48` production build. The projects restore the build-only
+  `Microsoft.NETFramework.ReferenceAssemblies` package when a targeting pack is
+  not already installed; game and loader references still come from `libs/`.
 - Python 3 and a .NET SDK containing Roslyn, a .NET reference pack, and a runtime
   for the automated validator.
 - The reference DLLs in `libs/`. If they are refreshed, use matching DLLs from the
@@ -71,7 +72,7 @@ From a Visual Studio Developer Command Prompt on Windows, run from the repositor
 root:
 
 ```bat
-msbuild mods\DuckDisco\DuckDisco.csproj /p:Configuration=Release /p:TreatWarningsAsErrors=true
+msbuild mods\DuckDisco\DuckDisco.csproj /restore /p:Configuration=Release /p:TreatWarningsAsErrors=true
 ```
 
 The usual output is:
@@ -125,8 +126,8 @@ release or in-game verification pass. A particular SDK can be selected with
 `--dotnet /path/to/dotnet` or the `DOTNET` environment variable.
 
 The validator's Roslyn reference compile is a compatibility check, not a
-substitute for the genuine `net48` MSBuild build above or the real-game smoke
-test. CI runs both kinds of gate.
+substitute for the genuine `net48` build above or the real-game smoke test. CI
+runs both kinds of gate.
 
 ## Add or change a mod
 

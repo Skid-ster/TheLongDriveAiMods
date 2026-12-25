@@ -30,11 +30,12 @@ a cross-game mod and no exact game/loader version is guaranteed.
 
 ## Build
 
-Use Visual Studio 2022 with the .NET desktop development workload, or MSBuild
-with the .NET Framework 4.8 targeting pack. From the repository root on Windows:
+Use a compatible .NET SDK or Visual Studio 2022/MSBuild with NuGet restore
+support. The project restores the build-only .NET Framework reference-assembly
+package when needed. From the repository root on Windows:
 
 ```bat
-msbuild mods\DuckDisco\DuckDisco.csproj /p:Configuration=Release /p:TreatWarningsAsErrors=true
+msbuild mods\DuckDisco\DuckDisco.csproj /restore /p:Configuration=Release /p:TreatWarningsAsErrors=true
 ```
 
 The references use relative paths such as `..\..\libs\TLDLoader.dll`, so no

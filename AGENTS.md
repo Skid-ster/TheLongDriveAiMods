@@ -83,8 +83,9 @@ references declared in the project. It is **not** a substitute for a genuine
 release gates as described below.
 
 CI runs the full Python validator on Ubuntu and, separately, builds every mod
-and test project with MSBuild on Windows and runs every resulting `net48`
-behavioral test executable. CI does not replace the manual in-game checklist.
+and test project with `dotnet build` (MSBuild) on Windows and runs every
+resulting `net48` behavioral test executable. CI does not replace the manual
+in-game checklist.
 
 ## 4. Human workflow
 
@@ -104,7 +105,7 @@ behavioral test executable. CI does not replace the manual in-game checklist.
    Prompt:
 
    ```bat
-   msbuild mods\DuckDisco\DuckDisco.csproj /p:Configuration=Release /p:TreatWarningsAsErrors=true
+   msbuild mods\DuckDisco\DuckDisco.csproj /restore /p:Configuration=Release /p:TreatWarningsAsErrors=true
    ```
 
    Replace `DuckDisco` with the mod name. The normal output is
@@ -185,9 +186,12 @@ The validator enforces these contracts for every discovered mod:
 - Every DLL reference has a relative `HintPath` that resolves to an existing
   file inside `libs/`, with `<Private>false</Private>`. `TLDLoader` is required.
   Game or loader references must not be copied into the game's mods folder.
-- `ProjectReference` and `PackageReference` are not used to bypass the supplied
-  `libs/` reference model. Harmony use requires an explicit `0Harmony`
-  reference; `Assembly-CSharp` use requires an explicit opt-in in the project.
+- `ProjectReference` and other package dependencies are not used to bypass the
+  supplied `libs/` reference model. The only permitted package is the build-only
+  `Microsoft.NETFramework.ReferenceAssemblies` 1.0.3 targeting pack with
+  `PrivateAssets=All`; it supplies .NET Framework compiler references, not game
+  APIs. Harmony use requires an explicit `0Harmony` reference;
+  `Assembly-CSharp` use requires an explicit opt-in in the project.
 - `tests/<ModName>/<ModName>.Tests.csproj` exists and its name/assembly name
   agree with the mod. It is an executable, targets `net48`, and has a positive
   integer `ExpectedTestCount`.
